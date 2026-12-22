@@ -30,6 +30,10 @@ export async function api<T = any>(path: string, opts: RequestInit & { json?: un
   const { json, ...rest } = opts
   const r = await fetch(API + path, { ...rest, headers: headers(rest.headers), body: json !== undefined ? JSON.stringify(json) : rest.body })
   if (!r.ok) return fail(r)
+  if ((r.headers.get('content-type') || '').includes('text/html')) {
+    // The request hit the static site instead of the API: VITE_API_URL was missing when this build ran
+    throw new ApiError(0, null, 'Cannot reach the API: this build has no VITE_API_URL. Set it to the Render URL in Vercel and redeploy.')
+  }
   return r.json()
 }
 
