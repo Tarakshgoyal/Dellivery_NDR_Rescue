@@ -25,7 +25,8 @@ Demo: **Live queue → + Simulate NDR** creates a real sandbox NDR and gives you
 2. **Frontend (Vercel):** Add New → Project → this repo, **Root Directory `frontend`** (Vite is detected from `vercel.json`). Env: `VITE_API_URL=https://<render-app>.onrender.com` (no trailing slash). Deploy.
 3. Back in Render, set `CORS_ORIGINS` and `PUBLIC_CHAT_BASE` to the Vercel URL and redeploy.
 4. Keep the free instance warm during grading: an uptime pinger (e.g. cron-job.org) on `/healthz` every 10 minutes. A cold start takes ~1 minute and can time out the first eval call.
-5. Run the live smoke test: `python scripts/smoke_eval_hooks.py --api https://<render-app>.onrender.com --key <tms key>`.
+5. Seed demo data (daytime, IST): `python scripts/seed_demo.py --api https://<render-app>.onrender.com` plays 28 pilot chats through the real API (fresh sandbox NDRs, real agent and TMS write-backs): resolved, opted out, closed, handed to the desk and mid-conversation.
+6. Run the live smoke test: `python scripts/smoke_eval_hooks.py --api https://<render-app>.onrender.com --key <tms key>`.
 
 **Desk access for graders:** `REVIEWER_ACCESS=true` (set in `render.yaml`) puts a **Continue as reviewer** button on the sign-in page, so nobody needs the token. The reviewer token is derived from `OPS_TOKEN` (the admin token is never sent to the browser); set `REVIEWER_ACCESS=false` or rotate `OPS_TOKEN` to revoke it. Render's free Postgres expires after 30 days.
 
