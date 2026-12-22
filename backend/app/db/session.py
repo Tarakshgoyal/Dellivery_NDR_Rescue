@@ -44,6 +44,24 @@ async def create_all() -> None:
         await conn.run_sync(Base.metadata.create_all)
 
 
+async def ping(timeout_s: float = 3.0) -> bool:
+    """True when the database answers a trivial query (used by /healthz and the console's wake screen)."""
+    import asyncio
+
+    from sqlalchemy import text
+
+    if _engine is None:
+        init_engine()
+    assert _engine is not None
+    try:
+        async with asyncio.timeout(timeout_s):
+            async with _engine.connect() as conn:
+                await conn.execute(text("SELECT 1"))
+        return True
+    except Exception:  # noqa: BLE001 - any failure means "not ready yet"
+        return False
+
+
 async def dispose() -> None:
     if _engine is not None:
         await _engine.dispose()

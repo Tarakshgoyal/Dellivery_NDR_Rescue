@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': path.resolve(__dirname, './src') } },
-  server: { port: 5173, proxy: { '/api': process.env.VITE_PROXY_TARGET || 'http://localhost:8077' } },
+  server: { port: 5173, proxy: Object.fromEntries(['/api', '/healthz'].map(p => [p, process.env.VITE_PROXY_TARGET || 'http://localhost:8077'])) },
   build: {
     rollupOptions: {
       output: {

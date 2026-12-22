@@ -37,3 +37,13 @@ async def test_reviewer_access_off_by_default(setup, desk):  # noqa: F811
     tok = (await c.post("/api/auth/reviewer")).json()["token"]
     desk(False)  # switching it off revokes reviewer tokens already issued
     assert (await c.get("/api/ops/conversations", headers={"X-Ops-Token": tok})).status_code == 401
+
+
+async def test_healthz_reports_database(setup):  # noqa: F811
+    from httpx import ASGITransport, AsyncClient
+
+    from app.main import app
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as c:
+        r = await c.get("/healthz")
+    assert r.status_code == 200 and r.json()["ok"] is True and r.json()["db"] is True

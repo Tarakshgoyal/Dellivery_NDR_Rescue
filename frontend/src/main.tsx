@@ -6,6 +6,7 @@ import { ThemeProvider } from 'next-themes'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { Toaster } from '@/components/ui/sonner'
 import App from './App'
+import WakeGate from '@/components/WakeGate'
 import './index.css'
 
 const qc = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1, staleTime: 2000 } } })
@@ -16,7 +17,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <QueryClientProvider client={qc}>
         <TooltipProvider delayDuration={250}>
           <BrowserRouter>
-            <App />
+            <WakeGate>
+              <App />
+            </WakeGate>
           </BrowserRouter>
           <Toaster position="bottom-right" richColors closeButton />
         </TooltipProvider>
