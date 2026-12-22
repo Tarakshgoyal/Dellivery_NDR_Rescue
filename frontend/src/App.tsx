@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTheme } from 'next-themes'
 import {
-  ArrowRight, BarChart3, Building2, ChevronsUpDown, FlaskConical, Inbox, KeyRound, Laptop, LogOut, Menu, Moon, Network, Search, Send, Sun,
+  ArrowRight, BarChart3, Building2, ChevronsUpDown, FlaskConical, Inbox, KeyRound, Laptop, Loader2, LogOut, Menu, Moon, Network, Search, Send, Sun,
 } from 'lucide-react'
 import Queue from './pages/Queue'
 import Conversation from './pages/Conversation'
@@ -26,7 +26,7 @@ import {
   DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from '@/components/ui/command'
-import { Channel, StatusBadge } from '@/components/domain'
+import { Channel, ErrorState, StatusBadge } from '@/components/domain'
 import { cn } from '@/lib/utils'
 
 const NAV = [
@@ -121,14 +121,24 @@ function useNeedsHuman() {
 function Shell() {
   const qc = useQueryClient()
   const [locked, setLocked] = useState(false)
-  const session = useQuery({ queryKey: ['session'], queryFn: () => api<Session>('/api/ops/session'), retry: false, refetchInterval: 60000 })
+  const [hasToken, setHasToken] = useState(() => !!localStorage.getItem(TOKEN_KEY))
+  // public endpoint: tells us whether a token is needed before we call anything protected
+  const info = useQuery({ queryKey: ['auth-info'], queryFn: () => api<{ auth_required: boolean; reviewer_access: boolean }>('/api/auth/info'), retry: 1 })
+  const tokenMissing = !hasToken && info.data?.auth_required === true
+  const session = useQuery({
+    queryKey: ['session'], queryFn: () => api<Session>('/api/ops/session'), retry: false, refetchInterval: 60000,
+    enabled: info.isSuccess && !tokenMissing,
+  })
   useEffect(() => {
     const on = () => setLocked(true)
     window.addEventListener(AUTH_EVENT, on)
     return () => window.removeEventListener(AUTH_EVENT, on)
   }, [])
-  const needLogin = locked || (session.error instanceof ApiError && session.error.status === 401)
-  if (needLogin) return <Login onDone={() => { setLocked(false); qc.invalidateQueries() }} />
+  const needLogin = locked || tokenMissing || (session.error instanceof ApiError && session.error.status === 401)
+  if (needLogin) return <Login onDone={() => { setLocked(false); setHasToken(true); qc.invalidateQueries() }} />
+  if (info.error) return <div className="grid h-screen place-items-center p-6"><ErrorState error={info.error} /></div>
+  // mount the console (and its data queries) only once the session is confirmed: no 401 burst on load
+  if (!session.isSuccess) return <div className="grid h-screen place-items-center"><Loader2 className="size-5 animate-spin text-muted-foreground" /></div>
   return <Console session={session.data} />
 }
 
