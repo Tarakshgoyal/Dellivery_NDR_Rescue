@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+*.db
+*.db-journal
+node_modules/
+dist/
+.pytest_cache/
+.ruff_cache/
+backend/eval/reports/*.json
+!backend/eval/reports/latest.json
+.vercel
+.claude/
+*.tsbuildinfo

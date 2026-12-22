@@ -1,0 +1,14 @@
+# keep secrets, local state and dev caches out of the image
+.env
+.env.*
+!.env.example
+.venv/
+*.db
+*.db-journal
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+tests/
+eval/reports/*.json
+!eval/reports/latest.json

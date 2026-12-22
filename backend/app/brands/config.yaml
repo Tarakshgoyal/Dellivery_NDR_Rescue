@@ -1,0 +1,27 @@
+# Per-brand configuration (G2). Editable from the ops console; this file seeds the DB.
+# allowed_actions: reattempt | address | payment-mode | rto
+_default:
+  tone: friendly
+  allowed_actions: [reattempt, address, payment-mode, rto]
+  languages: [en, hi, hinglish, ta]
+  reminder_after_min: 30
+Wakefit:
+  tone: formal
+Lenskart Lite:
+  tone: formal
+Mamaearth:
+  tone: friendly
+Bombay Shaving Co:
+  tone: friendly
+boAt:
+  tone: friendly
+Plum:
+  tone: friendly
+Snitch:
+  tone: friendly
+Bewakoof:
+  tone: friendly
+Sugar Cosmetics:
+  tone: friendly
+The Souled Store:
+  tone: friendly

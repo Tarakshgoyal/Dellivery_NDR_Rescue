@@ -1,0 +1,44 @@
+# Render Blueprint: FastAPI backend + free Postgres.  Frontend deploys to Vercel (frontend/vercel.json).
+# New > Blueprint > pick this repo. Render asks only for the `sync: false` values below.
+services:
+  - type: web
+    name: dellivery-ndr-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    region: singapore          # closest free region to India
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: EVAL_HOOKS_ENABLED
+        value: "true"
+      - key: DATABASE_URL
+        fromDatabase: { name: dellivery-ndr-db, property: connectionString }
+      - key: TMS_BASE_URL
+        value: https://d2fx6o52qv8n2b.cloudfront.net
+      - key: TMS_API_KEY
+        sync: false            # sandbox tenant key (default tenant for the console / Simulate NDR)
+      - key: OPS_TOKEN
+        generateValue: true    # random admin desk token; read it in the Render dashboard if you need it
+      - key: REVIEWER_ACCESS
+        value: "true"          # login page shows "Continue as reviewer": graders need no token. Set false for a real pilot.
+      - key: CORS_ORIGINS
+        sync: false            # your Vercel URL, e.g. https://dellivery-ndr.vercel.app (comma-separate several)
+      - key: PUBLIC_CHAT_BASE
+        sync: false            # the same Vercel URL: used to build customer chat links
+      - key: ROUTER_MODE
+        value: laya_gated
+      - key: QUIET_HOURS_ENABLED
+        value: "true"
+      - key: POLLER_ENABLED
+        value: "false"
+      - key: NVDIA_API
+        sync: false            # NVIDIA NIM key (build.nvidia.com). The only LLM: nvidia/nemotron-3-ultra-550b-a55b
+      - key: TELEGRAM_BOT
+        sync: false            # optional BotFather token: customers can continue on Telegram. Webhook is set automatically from RENDER_EXTERNAL_URL
+      - key: TELEGRAM_MODE
+        value: auto            # auto = webhook when a public URL is known, else long polling; off disables
+databases:
+  - name: dellivery-ndr-db
+    plan: free
+    region: singapore

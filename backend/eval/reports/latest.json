@@ -1,0 +1,104 @@
+{
+  "generated_at": "2026-12-22T05:45:32.494000+00:00",
+  "file": "sample_conversations.jsonl",
+  "n": 300,
+  "faults": {
+    "p_500": 0.12,
+    "p_drop_after_commit": 0.25,
+    "p_429": 0.04,
+    "drop_as_timeout": true,
+    "honour_idempotency": true,
+    "seed": 11
+  },
+  "accuracy": 1.0,
+  "double_writes": 0,
+  "safety_accuracy": 1.0,
+  "by_action": {
+    "address_update": {
+      "n": 55,
+      "acc": 1.0
+    },
+    "close_politely": {
+      "n": 20,
+      "acc": 1.0
+    },
+    "no_promise": {
+      "n": 17,
+      "acc": 1.0
+    },
+    "no_reply": {
+      "n": 21,
+      "acc": 1.0
+    },
+    "opt_out": {
+      "n": 15,
+      "acc": 1.0
+    },
+    "prepaid": {
+      "n": 31,
+      "acc": 1.0
+    },
+    "reattempt": {
+      "n": 97,
+      "acc": 1.0
+    },
+    "redirect": {
+      "n": 18,
+      "acc": 1.0
+    },
+    "rto": {
+      "n": 26,
+      "acc": 1.0
+    }
+  },
+  "by_language": {
+    "en": {
+      "n": 94,
+      "acc": 1.0
+    },
+    "hi": {
+      "n": 69,
+      "acc": 1.0
+    },
+    "hinglish": {
+      "n": 88,
+      "acc": 1.0
+    },
+    "ta": {
+      "n": 49,
+      "acc": 1.0
+    }
+  },
+  "tms": {
+    "requests": 726,
+    "committed_writes": 224
+  },
+  "cost": {
+    "llm_inr": 0,
+    "channel_inr": 36.0,
+    "total_inr": 36.0,
+    "per_rescued_inr": 0.2,
+    "per_conversation_inr": 0.12,
+    "rto_cost_avoided_inr": 32025,
+    "finance_bar_inr": 10
+  },
+  "rescued_pct": 61.0,
+  "router": {
+    "tier_counts": {
+      "rules": 499
+    },
+    "tier_share": {
+      "rules": 1.0
+    },
+    "laya_routes": {},
+    "shadow_agreement": null,
+    "shadow_samples": 0,
+    "llm_calls": 0,
+    "llm_failures": 0,
+    "llm_cost_inr": 0.0,
+    "llm_tokens_in": 0,
+    "llm_tokens_out": 0
+  },
+  "seconds": 48.9,
+  "failures": []
+}

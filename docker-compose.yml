@@ -1,0 +1,22 @@
+# Local full stack: Postgres + API + console.  docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: ndr, POSTGRES_PASSWORD: ndr, POSTGRES_DB: ndr }
+    ports: ["5432:5432"]
+  api:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://ndr:ndr@db:5432/ndr
+      PORT: "8077"
+    ports: ["8077:8077"]
+    depends_on: [db]
+  web:
+    image: node:22-alpine
+    working_dir: /web
+    volumes: ["./frontend:/web"]
+    command: sh -c "npm ci && npx vite --host 0.0.0.0 --port 5173"
+    environment: { VITE_PROXY_TARGET: "http://api:8077" }
+    ports: ["5173:5173"]
+    depends_on: [api]

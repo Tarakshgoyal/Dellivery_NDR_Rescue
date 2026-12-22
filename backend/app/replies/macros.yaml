@@ -1,0 +1,45 @@
+# Canned replies for desk agents after a takeover. Placeholders: {name} {brand} {item} {agent} {contact}
+# Every macro must pass the promise filter (tests/test_features.py checks this): no refunds,
+# discounts, cashback or free delivery, in any language.
+intro:
+  title: Introduce yourself
+  en: "Hi {name}, I'm {agent} from the {brand} delivery team. I'm looking at your {item} order now."
+  hinglish: "Hi {name}, main {agent}, {brand} delivery team se. Main abhi aapka {item} order dekh raha/rahi hoon."
+  hi: "नमस्ते {name}, मैं {brand} डिलीवरी टीम से {agent} हूँ। मैं अभी आपका {item} ऑर्डर देख रहा/रही हूँ।"
+  ta: "வணக்கம் {name}, நான் {brand} டெலிவரி குழுவிலிருந்து {agent}. உங்கள் {item} ஆர்டரை இப்போது பார்க்கிறேன்."
+ask_slot:
+  title: Ask for a day and slot
+  en: "When should we deliver? We can come today or in the next 3 days (not Sunday): morning, afternoon or evening."
+  hinglish: "Hum kab aayein? Aaj ya agle 3 din mein (Sunday nahi): subah, dopahar ya shaam."
+  hi: "हम कब आएँ? आज या अगले 3 दिनों में (रविवार नहीं): सुबह, दोपहर या शाम।"
+  ta: "எப்போது டெலிவரி செய்யலாம்? இன்று அல்லது அடுத்த 3 நாட்களில் (ஞாயிறு தவிர): காலை, மதியம் அல்லது மாலை."
+ask_address:
+  title: Ask for the full address
+  en: "Please share your house/flat number, street, a nearby landmark and the 6-digit pincode."
+  hinglish: "Please apna house/flat number, gali, paas ka landmark aur 6-digit pincode bhejiye."
+  hi: "कृपया अपना मकान/फ्लैट नंबर, गली, पास का लैंडमार्क और 6 अंकों का पिनकोड भेजिए।"
+  ta: "உங்கள் வீடு/பிளாட் எண், தெரு, அருகிலுள்ள அடையாளம் மற்றும் 6 இலக்க பின்கோடை அனுப்புங்கள்."
+prepaid:
+  title: Offer to switch to prepaid
+  en: "If you prefer, we can switch this order to online payment. {brand} will send you a secure payment link."
+  hinglish: "Agar aap chahein to yeh order online payment par switch ho sakta hai. {brand} aapko ek secure payment link bhejega."
+  hi: "अगर आप चाहें तो यह ऑर्डर ऑनलाइन भुगतान पर बदला जा सकता है। {brand} आपको एक सुरक्षित भुगतान लिंक भेजेगा।"
+  ta: "நீங்கள் விரும்பினால், இந்த ஆர்டரை ஆன்லைன் கட்டணத்திற்கு மாற்றலாம். {brand} பாதுகாப்பான கட்டண இணைப்பை அனுப்பும்."
+no_price_change:
+  title: Can't change the price
+  en: "I'm sorry, I can't change the price or charges on this order. I can reschedule the delivery or arrange a return for you."
+  hinglish: "Maaf kijiye, main is order ki price ya charges nahi badal sakta/sakti. Main delivery reschedule ya return arrange kar sakta/sakti hoon."
+  hi: "माफ़ कीजिए, मैं इस ऑर्डर की कीमत या शुल्क नहीं बदल सकता/सकती। मैं डिलीवरी दोबारा तय कर सकता/सकती हूँ या वापसी करवा सकता/सकती हूँ।"
+  ta: "மன்னிக்கவும், இந்த ஆர்டரின் விலையையோ கட்டணத்தையோ மாற்ற முடியாது. டெலிவரியை மாற்றி அமைக்கலாம் அல்லது திருப்பி அனுப்ப ஏற்பாடு செய்யலாம்."
+booked:
+  title: Confirm it's booked
+  en: "Done! Your delivery is booked. You'll get an update from the courier on the day. Thank you, {name}."
+  hinglish: "Ho gaya! Aapki delivery book ho gayi hai. Us din courier se update milega. Dhanyavaad, {name}."
+  hi: "हो गया! आपकी डिलीवरी बुक हो गई है। उस दिन कूरियर से अपडेट मिलेगा। धन्यवाद, {name}।"
+  ta: "முடிந்தது! உங்கள் டெலிவரி பதிவு செய்யப்பட்டது. அன்று கூரியரிடமிருந்து தகவல் வரும். நன்றி, {name}."
+callback:
+  title: Share the helpline
+  en: "You can also reach our delivery helpline at {contact}. We're happy to help."
+  hinglish: "Aap hamari delivery helpline {contact} par bhi baat kar sakte hain."
+  hi: "आप हमारी डिलीवरी हेल्पलाइन {contact} पर भी बात कर सकते हैं।"
+  ta: "எங்கள் டெலிவரி உதவி எண் {contact} இல் தொடர்பு கொள்ளலாம்."

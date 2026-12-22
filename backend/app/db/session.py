@@ -1,0 +1,49 @@
+from __future__ import annotations
+
+from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
+
+from ..config import get_settings
+from .models import Base
+
+_engine: AsyncEngine | None = None
+_sessionmaker: async_sessionmaker | None = None
+
+
+def _normalise(url: str) -> str:
+    # Render gives postgres://...; SQLAlchemy async needs postgresql+asyncpg://
+    if url.startswith("postgres://"):
+        url = "postgresql+asyncpg://" + url[len("postgres://"):]
+    elif url.startswith("postgresql://"):
+        url = "postgresql+asyncpg://" + url[len("postgresql://"):]
+    return url
+
+
+def init_engine(url: str | None = None) -> AsyncEngine:
+    global _engine, _sessionmaker
+    url = _normalise(url or get_settings().database_url)
+    kw: dict = {"pool_pre_ping": True}
+    if url.startswith("sqlite"):
+        kw = {"connect_args": {"check_same_thread": False}}
+    _engine = create_async_engine(url, **kw)
+    _sessionmaker = async_sessionmaker(_engine, expire_on_commit=False)
+    return _engine
+
+
+def sessionmaker() -> async_sessionmaker:
+    if _sessionmaker is None:
+        init_engine()
+    assert _sessionmaker is not None
+    return _sessionmaker
+
+
+async def create_all() -> None:
+    if _engine is None:
+        init_engine()
+    assert _engine is not None
+    async with _engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+
+
+async def dispose() -> None:
+    if _engine is not None:
+        await _engine.dispose()

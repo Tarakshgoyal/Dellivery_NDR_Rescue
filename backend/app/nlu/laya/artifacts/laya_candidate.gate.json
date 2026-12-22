@@ -1,0 +1,19 @@
+{
+  "pass": true,
+  "safety_failures": [],
+  "candidate": {
+    "n": 631,
+    "auto": 623,
+    "auto_precision": 0.9775,
+    "coverage": 0.9873
+  },
+  "active": {
+    "n": 631,
+    "auto": 630,
+    "auto_precision": 0.9746,
+    "coverage": 0.9984
+  },
+  "baseline_precision": 0.9746,
+  "candidate_version": "laya-1055-7",
+  "active_version": "laya-1055-7"
+}
