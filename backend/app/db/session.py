@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 
 from ..config import get_settings
@@ -15,6 +16,14 @@ def _normalise(url: str) -> str:
         url = "postgresql+asyncpg://" + url[len("postgres://"):]
     elif url.startswith("postgresql://"):
         url = "postgresql+asyncpg://" + url[len("postgresql://"):]
+    if url.startswith("postgresql+asyncpg://") and "?" in url:
+        # Hosted Postgres (Neon, Supabase) appends libpq options that asyncpg does not know
+        u = make_url(url)
+        sslmode = u.query.get("sslmode")
+        u = u.difference_update_query(["sslmode", "channel_binding"])
+        if sslmode:
+            u = u.update_query_dict({"ssl": sslmode})
+        url = u.render_as_string(hide_password=False)
     return url
 
 

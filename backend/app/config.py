@@ -3,10 +3,11 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import AliasChoices, Field
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_DB = f"sqlite+aiosqlite:///{(ROOT / 'ndr.db').as_posix()}"
 
 
 class Settings(BaseSettings):
@@ -21,7 +22,7 @@ class Settings(BaseSettings):
     tms_max_attempts: int = 6
 
     # --- App ---
-    database_url: str = f"sqlite+aiosqlite:///{(ROOT / 'ndr.db').as_posix()}"
+    database_url: str = DEFAULT_DB
     eval_hooks_enabled: bool = False
     cors_origins: str = "*"
     ops_contact: str = "1800-123-4567"
@@ -69,6 +70,11 @@ class Settings(BaseSettings):
 
     # --- Testing ---
     fixed_now_ist: str = ""  # ISO datetime, freezes the clock (tests / eval harness)
+
+    @field_validator("database_url")
+    @classmethod
+    def _blank_means_sqlite(cls, v: str) -> str:
+        return v.strip() or DEFAULT_DB  # `DATABASE_URL=` in .env.example
 
 
 @lru_cache
