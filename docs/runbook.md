@@ -16,7 +16,7 @@ Demo: **Live queue → + Simulate NDR** creates a real sandbox NDR and gives you
 |---|---|
 | `pytest -q` | Unit + end-to-end hook tests with a flaky fake TMS |
 | `python -m eval.run_eval` | 300 pilot chats under injected faults → `eval/reports/latest.json` (shown on the Eval page) |
-| `python -m eval.run_eval --file eval/paraphrases.jsonl --out eval/reports/paraphrases.json` | 73 held-out paraphrases |
+| `python -m eval.run_eval --file eval/paraphrases.jsonl --out eval/reports/paraphrases.json` | 73 extra paraphrases outside the pilot pack |
 | `python scripts/smoke_eval_hooks.py --api <url> --key <tms key>` | Live: scripted customers in 4 languages through the hooks, then TMS read-back assertions |
 | `python -m ml.train_laya` | Retrain Laya → gate → promote only if it passes |
 
@@ -28,7 +28,9 @@ Demo: **Live queue → + Simulate NDR** creates a real sandbox NDR and gives you
 5. Seed demo data (daytime, IST): `python scripts/seed_demo.py --api https://<render-app>.onrender.com` plays 28 pilot chats through the real API (fresh sandbox NDRs, real agent and TMS write-backs): resolved, opted out, closed, handed to the desk and mid-conversation.
 6. Run the live smoke test: `python scripts/smoke_eval_hooks.py --api https://<render-app>.onrender.com --key <tms key>`.
 
-**Desk access for graders:** `REVIEWER_ACCESS=true` (set in `render.yaml`) puts a **Continue as reviewer** button on the sign-in page, so nobody needs the token. The reviewer token is derived from `OPS_TOKEN` (the admin token is never sent to the browser); set `REVIEWER_ACCESS=false` or rotate `OPS_TOKEN` to revoke it. Render's free Postgres expires after 30 days.
+**Desk access for graders:** `REVIEWER_ACCESS=true` (set in `render.yaml`) puts a **Continue as reviewer** button on the sign-in page, so nobody needs the token. The reviewer token is derived from `OPS_TOKEN` (the admin token is never sent to the browser); set `REVIEWER_ACCESS=false` or rotate `OPS_TOKEN` to revoke it.
+
+**Database expiry:** Render's free Postgres stops working 30 days after it is created. To keep the demo up longer, upgrade it, or create a free Postgres elsewhere (e.g. Neon) and set `DATABASE_URL` in Render to its **direct** (not pooled) connection string. Tables are created on startup; run step 5 again to refill the demo data. `sslmode` and `channel_binding` in the URL are handled.
 
 **Telegram (optional):** create a bot with @BotFather and set `TELEGRAM_BOT` in Render. On startup the API registers its webhook at `<RENDER_EXTERNAL_URL>/api/telegram/webhook/<secret>` (the secret is derived from the token and also checked in the `X-Telegram-Bot-Api-Secret-Token` header). Telegram allows one webhook *or* one poller per bot, so a local copy must use a different bot or `TELEGRAM_MODE=off`; local long polling never removes an existing webhook unless `TELEGRAM_MODE=polling`. Test: **Simulate NDR → Telegram tab → scan the QR**, then reply in Telegram.
 

@@ -44,7 +44,7 @@ Out (on purpose): a real WhatsApp BSP integration (needs template approval and a
 | PII leak to AI vendors | Masking vault, log scrubber, address parsing kept local; LLM never sees a phone number, address or pincode |
 | Spamming customers | One reminder, then the desk; STOP checked before every send, including reminders and voice |
 | Dates: Sundays, IST midnight, "next Friday" | IST clock, valid window today to +3 with no Sunday, nearest valid day offered |
-| Paraphrases unlike the samples | 73 hand-written held-out paraphrases in the eval gate; LLM fallback for the long tail |
+| Paraphrases unlike the samples | 73 extra paraphrases outside the pilot pack in the eval gate; LLM fallback for the long tail |
 
 ## Open questions for the client
 1. Public holidays: should they be blocked like Sundays? (We'd need the courier holiday calendar.)

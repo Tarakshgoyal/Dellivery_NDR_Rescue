@@ -1,5 +1,13 @@
 # Architecture
 
+One FastAPI service (Render) owns the agent, the TMS integration and the background workers. A React console and customer chat (Vercel) talk to it. Postgres holds all state.
+
+- [Diagram](#diagram)
+- [Data model](#data-model)
+- [Trade-offs](#trade-offs)
+- [Why the write path can't double-book](#why-the-write-path-cant-double-book)
+
+## Diagram
 ```
                  poll every 60s (paginated, checkpointed)      webhook (fast path, may drop)
    Mock TMS  ─────────────────────────────────────────────►  Ingest (dedupe on ndr_id)
@@ -15,6 +23,121 @@
                                                                ├─ Promise filter on every outbound message
                                                                └─ Event store (timeline) ──► SSE ──► React console
 ```
+
+One customer turn that books a re-attempt:
+
+```mermaid
+sequenceDiagram
+    participant C as Customer (web or Telegram)
+    participant A as Agent
+    participant DB as Postgres
+    participant T as TMS
+    C->>A: "kal shaam ko bhej do"
+    A->>A: safety gate, language, date and slot parsing
+    A-->>C: confirm: tomorrow, evening?
+    C->>A: "haan"
+    A->>DB: commit outbox row (unique idempotency key)
+    A->>T: POST /reattempt with Idempotency-Key
+    alt response lost or 5xx
+        A->>T: GET /shipments/{awb}
+        Note over A,T: effect present: done. Otherwise retry with the same key
+    end
+    A->>DB: outcome + timeline event
+    A-->>C: booked
+```
+
+## Data model
+```mermaid
+erDiagram
+    SHIPMENTS ||--o{ CONVERSATIONS : has
+    CONVERSATIONS ||--o{ MESSAGES : contains
+    CONVERSATIONS ||--o{ EVENTS : "timeline"
+    CONVERSATIONS ||--o{ OUTBOX : "TMS writes"
+    CONVERSATIONS ||--o{ LLM_CALLS : "cost log"
+    CONVERSATIONS ||--o| TELEGRAM_LINKS : "continued in"
+    SHIPMENTS ||--o| OPTOUTS : "STOP"
+    SHIPMENTS {
+        string id PK
+        string tenant "unique with awb"
+        string awb
+        string ndr_id
+        string reason_code
+        string phone "PII, never logged or sent to an LLM"
+        json address "PII"
+        string tms_status
+        bool opted_out
+    }
+    CONVERSATIONS {
+        string id PK
+        string shipment_id FK
+        string status "opened, collecting, confirming, resolved, ..."
+        string mode "bot or human"
+        string lang
+        string outcome
+        bool needs_human
+        json ctx "slots collected so far"
+        string chat_token "customer link"
+        string taken_over_by
+    }
+    MESSAGES {
+        int id PK
+        string conversation_id FK
+        string direction "in or out"
+        string sender "customer, bot, agent, system"
+        string text
+    }
+    EVENTS {
+        int id PK
+        string tenant
+        string awb
+        string conversation_id
+        string type
+        json data
+        datetime at
+    }
+    OUTBOX {
+        int id PK
+        string idem_key UK
+        string conversation_id
+        string action
+        json payload
+        string status "pending, succeeded, unknown, ..."
+        int attempts
+    }
+    OPTOUTS {
+        int id PK
+        string tenant "unique with awb"
+        string awb
+        string phone_hash
+    }
+    LLM_CALLS {
+        int id PK
+        string conversation_id
+        string model
+        int latency_ms
+        float cost_inr
+    }
+    TELEGRAM_LINKS {
+        string conversation_id PK
+        bigint chat_id
+    }
+```
+Two more tables stand alone: `brand_configs` (tone, allowed actions, languages) and `kv` (poller checkpoint and other small state). `events`, `outbox`, `optouts` and `llm_calls` are linked by id or AWB without database foreign keys. `tenant` is derived from the TMS key, so each sandbox key's data stays separate.
+
+## Trade-offs
+| Chose | Over | Why | What it costs |
+|---|---|---|---|
+| Rules and our own classifier first, LLM last | LLM-first agent | Predictable, free, fast; PII stays in house; free LLM tiers are rate-limited | Rules need upkeep, and unusual phrasing gets a clarifying question more often |
+| Reviewed reply templates | LLM-written replies | No accidental refund or discount promises; correct Hindi and Tamil | Replies are less varied |
+| Confirm before every write | Acting on the first message | Couriers are penalised for wrong bookings | One extra customer turn |
+| Blocking a second reschedule, with a desk override | Letting the bot rebook | "Never double-book" is a hard constraint | A customer who changes their mind waits for a person |
+| Workers inside the API process | Celery and Redis | Fewer parts; fits pilot volume on a free plan | Rate limiter and locks are in memory, so only **one instance** can run |
+| Tables created at startup (`create_all`) | Alembic migrations | Quick for a pilot with one schema version | Must be replaced before the first schema change in production |
+| Web chat and Telegram | WhatsApp Business API | No business number or template approval needed | Real customers are on WhatsApp |
+| Browser voice | Phone calls (Twilio) | Free and works live | Only reaches a customer who opens the link |
+| Free hosting | Paid instances | No cost | The API sleeps when idle, and the first request is slow |
+
+**Known limits before a real pilot:** the TMS key is stored unencrypted with each conversation, desk users share one token rather than having their own accounts, and reviewer access must be switched off.
 
 ## Backend (`backend/app`)
 | Module | Responsibility |
