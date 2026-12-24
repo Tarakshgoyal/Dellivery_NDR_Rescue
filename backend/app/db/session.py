@@ -71,6 +71,11 @@ async def ping(timeout_s: float = 3.0) -> bool:
         return False
 
 
+def engine_name() -> str:
+    """"postgresql" or "sqlite": shows a deploy that fell back to throwaway local storage."""
+    return _engine.dialect.name if _engine is not None else ""
+
+
 async def dispose() -> None:
     if _engine is not None:
         await _engine.dispose()

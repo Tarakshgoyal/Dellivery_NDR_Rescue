@@ -20,7 +20,7 @@ from .api import eval as eval_api
 from .brands import store as brand_store
 from .channels import telegram
 from .config import get_settings
-from .db.session import create_all, dispose, ping
+from .db.session import create_all, dispose, engine_name, ping
 from .llm.router import get_router
 from .privacy.vault import install_log_scrubber
 from .workers.loops import start_background
@@ -60,7 +60,7 @@ def create_app() -> FastAPI:
     async def healthz(db: bool = False):
         # always 200 so Render's health check never restarts the API over a slow database.
         # The database is only checked on ?db=1 (the console's wake screen): frequent pings must not keep it awake.
-        return {"ok": True, **({"db": await ping()} if db else {}), "eval_hooks": st.eval_hooks_enabled, "router_mode": get_router().mode}
+        return {"ok": True, **({"db": await ping(), "db_engine": engine_name()} if db else {}), "eval_hooks": st.eval_hooks_enabled, "router_mode": get_router().mode}
 
     @app.get("/")
     async def root():

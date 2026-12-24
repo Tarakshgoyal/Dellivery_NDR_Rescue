@@ -48,4 +48,4 @@ async def test_healthz_reports_database(setup):  # noqa: F811
         plain = await c.get("/healthz")
         r = await c.get("/healthz?db=1")
     assert plain.json()["ok"] is True and "db" not in plain.json()  # uptime pings leave the database asleep
-    assert r.status_code == 200 and r.json()["ok"] is True and r.json()["db"] is True
+    assert r.status_code == 200 and r.json()["ok"] is True and r.json()["db"] is True and r.json()["db_engine"] == "sqlite"
