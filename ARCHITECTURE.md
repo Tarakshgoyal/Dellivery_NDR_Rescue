@@ -1,6 +1,6 @@
 # Architecture
 
-One FastAPI service (Render) owns the agent, the TMS integration and the background workers. A React console and customer chat (Vercel) talk to it. Postgres holds all state.
+One FastAPI service (Render) owns the agent, the TMS integration and the background workers. A React console and customer chat (Vercel) talk to it. Postgres (Neon) holds all state.
 
 - [Diagram](#diagram)
 - [Data model](#data-model)
@@ -135,7 +135,7 @@ Two more tables stand alone: `brand_configs` (tone, allowed actions, languages) 
 | Tables created at startup (`create_all`) | Alembic migrations | Quick for a pilot with one schema version | Must be replaced before the first schema change in production |
 | Web chat and Telegram | WhatsApp Business API | No business number or template approval needed | Real customers are on WhatsApp |
 | Browser voice | Phone calls (Twilio) | Free and works live | Only reaches a customer who opens the link |
-| Free hosting | Paid instances | No cost | The API sleeps when idle, and the first request is slow |
+| Free hosting | Paid instances | No cost | The API sleeps when idle, and the first request is slow. Background loops also slow down when nobody is active, so the free database can sleep |
 
 **Known limits before a real pilot:** the TMS key is stored unencrypted with each conversation, desk users share one token rather than having their own accounts, and reviewer access must be switched off.
 

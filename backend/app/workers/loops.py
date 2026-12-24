@@ -7,6 +7,7 @@ from datetime import timedelta
 
 from sqlalchemy import select
 
+from .. import activity
 from ..agent import service
 from ..clock import utcnow
 from ..config import get_settings
@@ -108,7 +109,8 @@ async def reconcile_tick() -> dict:
 async def _loop(name: str, fn, interval: float) -> None:
     while True:
         try:
-            await fn()
+            if name == "poller" or activity.loops_awake():
+                await fn()
         except asyncio.CancelledError:
             raise
         except Exception:  # noqa: BLE001

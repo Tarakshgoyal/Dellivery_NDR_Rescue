@@ -2,7 +2,7 @@
 
 An AI agent that rescues failed cash-on-delivery deliveries. It picks up NDRs from a flaky TMS, chats with the customer in **English, Hinglish, Hindi (Devanagari) or Tamil (Tamil script)**, collects a structured outcome and confirms it back, then writes it to the TMS **without ever double-booking**. The desk gets a live console with takeover and metrics.
 
-**Stack:** FastAPI · async SQLAlchemy (Postgres/SQLite) · React 18 + Vite + Tailwind v4 + shadcn/ui + Motion · scikit-learn · NVIDIA Nemotron (`nemotron-3-ultra-550b-a55b`) as the only LLM · Render + Vercel
+**Stack:** FastAPI · async SQLAlchemy (Postgres/SQLite) · React 18 + Vite + Tailwind v4 + shadcn/ui + Motion · scikit-learn · NVIDIA Nemotron (`nemotron-3-ultra-550b-a55b`) as the only LLM · Render + Neon + Vercel
 
 | | |
 |---|---|
@@ -29,7 +29,7 @@ The API is on a free plan and sleeps when idle. The first visit can take up to a
 | 73 extra paraphrases outside the pilot pack (negations, corrections, Sundays, SMS shorthand) | **100%** |
 | Live smoke test: deployed API against the real sandbox (8 scripted customers, 4 languages, TMS read-back) | **8/8** |
 | Cost per rescued shipment | **₹0.20** (finance bar: ₹10) |
-| `pytest` | 282 passed (incl. 170+ real-world date, time, address and yes/no phrasings) |
+| `pytest` | 286 passed (incl. 170+ real-world date, time, address and yes/no phrasings) |
 
 The pilot chats were available while the rules were written, and phrasings that failed were fixed. Read the two 100% scores as regression results, not as a forecast for unseen customers.
 

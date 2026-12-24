@@ -13,6 +13,7 @@ except Exception:  # noqa: BLE001
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from .activity import ActivityMiddleware
 from .agent import service
 from .api import auth, chat, metrics, ops, telegram_hook, webhooks
 from .api import eval as eval_api
@@ -51,13 +52,15 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Dellivery NDR Rescue", version="1.0.0", lifespan=lifespan)
     origins = [o.strip() for o in st.cors_origins.split(",") if o.strip()]
     app.add_middleware(CORSMiddleware, allow_origins=origins or ["*"], allow_credentials=False, allow_methods=["*"], allow_headers=["*"])
+    app.add_middleware(ActivityMiddleware)
     for r in (auth.router, telegram_hook.router, eval_api.router, ops.router, metrics.router, chat.router, webhooks.router):
         app.include_router(r)
 
     @app.get("/healthz")
-    async def healthz():
-        # always 200 so Render's health check never restarts the API over a slow database; "db" tells the console
-        return {"ok": True, "db": await ping(), "eval_hooks": st.eval_hooks_enabled, "router_mode": get_router().mode}
+    async def healthz(db: bool = False):
+        # always 200 so Render's health check never restarts the API over a slow database.
+        # The database is only checked on ?db=1 (the console's wake screen): frequent pings must not keep it awake.
+        return {"ok": True, **({"db": await ping()} if db else {}), "eval_hooks": st.eval_hooks_enabled, "router_mode": get_router().mode}
 
     @app.get("/")
     async def root():

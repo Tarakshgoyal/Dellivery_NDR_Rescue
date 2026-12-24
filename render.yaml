@@ -1,4 +1,4 @@
-# Render Blueprint: FastAPI backend + free Postgres.  Frontend deploys to Vercel (frontend/vercel.json).
+# Render Blueprint: FastAPI backend. Postgres is on Neon (free).  Frontend deploys to Vercel (frontend/vercel.json).
 # New > Blueprint > pick this repo. Render asks only for the `sync: false` values below.
 services:
   - type: web
@@ -13,7 +13,7 @@ services:
       - key: EVAL_HOOKS_ENABLED
         value: "true"
       - key: DATABASE_URL
-        fromDatabase: { name: dellivery-ndr-db, property: connectionString }
+        sync: false            # Neon Postgres: the direct (not pooled) connection string. Render's own free Postgres expires after 30 days
       - key: TMS_BASE_URL
         value: https://d2fx6o52qv8n2b.cloudfront.net
       - key: TMS_API_KEY
@@ -38,7 +38,3 @@ services:
         sync: false            # optional BotFather token: customers can continue on Telegram. Webhook is set automatically from RENDER_EXTERNAL_URL
       - key: TELEGRAM_MODE
         value: auto            # auto = webhook when a public URL is known, else long polling; off disables
-databases:
-  - name: dellivery-ndr-db
-    plan: free
-    region: singapore

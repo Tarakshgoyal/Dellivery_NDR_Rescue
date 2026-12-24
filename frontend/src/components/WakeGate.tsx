@@ -24,7 +24,7 @@ async function probe(): Promise<Stage> {
   const ctl = new AbortController()
   const t = setTimeout(() => ctl.abort(), REQUEST_TIMEOUT_MS)
   try {
-    const r = await fetch(`${API}/healthz`, { signal: ctl.signal, cache: 'no-store' })
+    const r = await fetch(`${API}/healthz?db=1`, { signal: ctl.signal, cache: 'no-store' })
     // while booting, Render's edge answers with an HTML 502/503 page
     if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) return 'server'
     const d = await r.json()
